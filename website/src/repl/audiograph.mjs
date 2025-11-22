@@ -337,7 +337,7 @@ const svgExport = () => {
   window.URL.revokeObjectURL(url);
 };
 
-const resetAudioOutput = function(audioid) {
+const resetAudioOutput = function (audioid) {
   // calling reset on SuperdoughAudioController
   // will discard output nodes AND recreate them
   // so we keep the same `cache` to handle the
@@ -358,30 +358,13 @@ const resetAudioOutput = function(audioid) {
   Array.from(cache.keys()).map((k) => {
     if (k <= audioid) cache.delete(k);
   });
-}
-
+};
 
 const postProcessing = async function (options) {
   hap_count = 0;
   await drawDiagram(options);
-  
+
   resetAudioOutput(audioid);
-  return;
-  // to have a clean state
-  const reset_audioid = audioid;
-  audioparamNodes = [];
-  destinationNodes = [];
-
-  // make sure destination will be recreated in the
-  // cache
-  const destination = getAudioContext().destination;
-  delete destination._audioid;
-
-  const sac = getSuperdoughAudioController();
-  sac.reset();
-  Array.from(cache.keys()).map((k) => {
-    if (k <= reset_audioid) cache.delete(k);
-  });
 };
 
 const defaultOptions = {
