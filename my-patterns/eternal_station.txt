@@ -1,0 +1,140 @@
+// title: Eternal Twilight Station (The Waiting Platform)
+// author: Jules
+// description: A 10-minute piece expressing "stagnant time", "unspoken love", and "final departure".
+// instruments: Piano, Strings, Cello, Choir, Glockenspiel.
+
+// Tempo: ~75 BPM. (75 beats per minute / 60 seconds / 4 beats per cycle)
+setcps(75 / 60 / 4);
+
+// --- Instruments ---
+// Using General MIDI Soundfonts
+const piano = (n) => note(n).s("gm_piano").velocity(0.5).room(0.8).size(0.6);
+const cello = (n) => note(n).s("gm_cello").gain(0.5).legato(1).room(0.5);
+const violin = (n) => note(n).s("gm_violin").gain(0.35).legato(1).room(0.6);
+const strings = (n) => note(n).s("gm_string_ensemble_1").gain(0.4).attack(0.5).release(1).room(0.7);
+const choir = (n) => note(n).s("gm_voice_oohs").gain(0.3).attack(1).release(2).room(0.9);
+const glock = (n) => note(n).s("gm_glockenspiel").gain(0.4).room(0.5);
+const wind = () => note("c4").s("gm_seashore").gain(0.2).lpf(800).attack(2).release(4); // Atmosphere
+
+// --- Musical Themes (Mini-notation) ---
+
+// Theme A: Stagnant Time (Piano) - Slow, repetitive, C Major / A Minor
+// "Death's platform, forever twilight"
+const theme_piano_intro = "<c5 [b4 g4] a4 g4>";
+const theme_piano_verse = "<[c4,e4,g4] [c4,e4,a4] [d4,f4,a4] [c4,e4,g4]>";
+
+// Theme B: Deep Longing (Cello)
+// "Years of waiting"
+const theme_cello_base = "<c2 a1 f1 g1>";
+
+// Theme C: Rising Light (Violin/Strings)
+// "The train approaches"
+const theme_strings_swell = "<[c4,e4] [a3,c4] [f3,a3] [g3,b3]>";
+
+// Theme D: Hope (Chorus)
+// "Across the shore, there is light"
+const theme_chorus_chords = "<f3 g3 e3 a3>";
+const theme_chorus_melody = "<[a4,c5] [b4,d5] [g4,b4] [c5,e5]>";
+
+// --- Sections ---
+// Note: Outer 'slow(N)' stretches the entire stack to N cycles.
+// Inner patterns are defined as 1 cycle (default), so 'slow(N)' makes them play once over N cycles.
+// This ensures the full melody/chord progression is heard exactly once per section iteration.
+
+// 1. Intro (4 cycles duration per iteration)
+// Sparse piano notes, feeling of emptiness.
+const intro = stack(
+  piano(theme_piano_intro).degradeBy(0.1), // Plays once over 4 cycles
+  wind()
+).slow(4);
+
+// 2. Verse A (8 cycles duration per iteration)
+// "Small boy: Waiting."
+// Steady, slow piano chords. Deep cello drone enters.
+const verseA = stack(
+  piano(theme_piano_verse), // Plays once over 8 cycles (very slow chords)
+  cello(theme_cello_base).gain(0.4)
+).slow(8);
+
+// 3. Verse B (8 cycles duration per iteration)
+// "Conductor & Middle-aged woman: Regret and Care."
+// Violin melody adds sorrow. Piano continues.
+const verseB = stack(
+  piano(theme_piano_verse),
+  cello(theme_cello_base),
+  violin("<e4 f4 d4 e4>").gain(0.3)
+).slow(8);
+
+// 4. Pre-Chorus (4 cycles duration per iteration)
+// "Heart opening up."
+// Glockenspiel adds "light". Rhythm becomes slightly more defined.
+const preChorus = stack(
+  piano(theme_piano_verse).velocity(0.6),
+  strings(theme_strings_swell),
+  glock("<c6 e6 g6 b6>").degradeBy(0.3)
+).slow(4);
+
+// 5. Chorus (8 cycles duration per iteration)
+// "The light." Warm strings, fuller texture.
+const chorus = stack(
+  piano(theme_chorus_melody).velocity(0.6),
+  strings("<[f3,a3,c4] [g3,b3,d4] [e3,g3,b3] [a3,c4,e4]>"),
+  cello("<f2 g2 e2 a2>")
+).slow(8);
+
+// 6. Bridge (8 cycles duration per iteration)
+// "Reconciliation/Hug." Choir enters, very soft.
+const bridge = stack(
+  piano("<c4 a3 f3 g3>").gain(0.4),
+  choir("<[c4,e4,g4] [a3,c4,e4]>"),
+  violin("<g4 a4>").gain(0.2)
+).slow(8);
+
+// 7. Final Chorus (8 cycles duration per iteration)
+// "Growth, leaving without fear."
+// Brighter, slightly louder.
+const finalChorus = stack(
+  piano(theme_chorus_melody).transpose(12), // Octave up
+  strings("<[f3,a3,c4] [g3,b3,d4] [e3,g3,b3] [a3,c4,e4]>").gain(0.5),
+  glock("<c6 d6 e6 g6>").degradeBy(0.2),
+  cello("<f2 g2 e2 a2>").gain(0.6)
+).slow(8);
+
+// 8. Outro (4 cycles duration per iteration)
+// "Train leaves, back to silence but warmer."
+// Piano fades out.
+const outro = stack(
+  piano(theme_piano_intro).degradeBy(0.2),
+  wind().gain(0.1)
+).slow(4);
+
+// --- Sequence Logic ---
+// Using 'timeCat' to explicitly schedule sections with durations.
+// This ensures that the 'slow(N)' patterns are played for N cycles without truncation or stuttering.
+const section = (cycles, pat, reps) => Array(reps).fill([cycles, pat]);
+
+// Total cycles needed for ~10 minutes at 0.3125 cps (3.2s/cycle):
+// 600s / 3.2s = ~188 cycles.
+
+// Sequence Construction:
+// Intro: 4 cycles * 4 reps = 16 cycles (~50s)
+// VerseA: 8 cycles * 4 reps = 32 cycles (~100s)
+// VerseB: 8 cycles * 4 reps = 32 cycles (~100s)
+// PreChorus: 4 cycles * 4 reps = 16 cycles (~50s)
+// Chorus: 8 cycles * 4 reps = 32 cycles (~100s)
+// Bridge: 8 cycles * 2 reps = 16 cycles (~50s)
+// FinalChorus: 8 cycles * 4 reps = 32 cycles (~100s)
+// Outro: 4 cycles * 4 reps = 16 cycles (~50s)
+// Total: 16+32+32+16+32+16+32+16 = 192 cycles.
+// 192 * 3.2s = 614s = 10m 14s.
+
+timeCat(
+  ...section(4, intro, 4),
+  ...section(8, verseA, 4),
+  ...section(8, verseB, 4),
+  ...section(4, preChorus, 4),
+  ...section(8, chorus, 4),
+  ...section(8, bridge, 2),
+  ...section(8, finalChorus, 4),
+  ...section(4, outro, 4)
+)
