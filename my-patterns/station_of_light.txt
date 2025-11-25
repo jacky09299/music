@@ -1,0 +1,139 @@
+// Station of Light (光的月台)
+// A 10-minute journey through a timeless station.
+//
+// Characters:
+// - The Little Boy (Waiting, tired)
+// - The Train Conductor (Guardian)
+// - The Middle-aged Woman (Regret)
+// - The Grandmother (Love)
+// - The Mysterious Child (Wind/Spirit)
+
+// Tempo: 75 BPM (Adagio/Andante)
+// Key: C Major / A Minor (Warm, Calm)
+
+// Global settings
+setcps(75 / 60 / 4);
+
+// --- Instruments ---
+const piano = "gm_piano";
+const strings = "gm_string_ensemble_1";
+const cello = "gm_cello";
+const violin = "gm_violin";
+const pad = "gm_pad_warm";
+const bell = "gm_tinkle_bell";
+const horn = "gm_french_horn";
+const choir = "gm_choir_aahs";
+
+// --- Motifs & Themes ---
+
+// 1. The Static Time (Piano Arpeggios)
+const motif_time = note("c3(3,8) g3(3,8) c4(3,8) e4(3,8)")
+  .velocity(0.4)
+  .s(piano);
+
+// 2. The Boy's Waiting (Cello - Low, slow)
+const motif_boy = note("<c2 a1 f1 g1>").s(cello).velocity(0.6).sustain(3);
+
+// 3. The Light (High Piano/Bells)
+const motif_light = note("~ <c6 b5 g5 e6>").s(bell).velocity(0.3).gain(0.5);
+
+// --- Sections ---
+
+// INTRO (8 bars)
+// Atmosphere: Quiet, airy, waiting.
+const seq_intro = stack(
+  note("<c3 g2 a2 f2 c3 g2 a2 f2>").s(piano).velocity(0.4), // 8 chords
+  note("<g5(1,4) e5(1,4) c5(1,4) a4(1,4)>").s(pad).velocity(0.2)
+).slow(8);
+
+// VERSE A (16 bars) - The Boy's Waiting
+// Cello enters. Low, minimal.
+const seq_verseA = stack(
+  note("<c3 g2 a2 f2 c3 g2 a2 g2>").s(piano).velocity(0.45), // 8 bars harmonic base
+  note("<~ g3 [c4,e4] ~>").s(piano).velocity(0.3).degradeBy(0.1), // Light decoration
+  note("<c2 ~ a1 ~ f1 ~ g1 ~>").s(cello).velocity(0.6).sustain(3) // Cello lines
+).slow(8);
+// We will repeat this in the final assembly to make 16 bars.
+
+// VERSE B (16 bars) - The Woman & The Conductor
+// Melodic pitch rises. More tension.
+const seq_verseB = stack(
+  note("<a3 e3 f3 c4 d4 a3 g3 e3>").s(piano).velocity(0.5), // Higher register than Verse A
+  note("<c4 b3 a3 g3 f3 e3 d3 c3>").s(violin).velocity(0.4).sustain(2),
+  note("<a1 g1 f1 e1 d1 c1 b0 c1>").s(cello).velocity(0.5)
+).slow(8);
+
+// PRE-CHORUS (8 bars) - "Mind Opening"
+// Brighter, light percussion.
+const seq_prechorus = stack(
+  // Using ^7 for Major 7 to ensure compatibility with default voicing dictionary
+  chord("<F^7 G6 Em7 Am7 F^7 G6 C^7 C7>").voicing().s(piano).velocity(0.5),
+  note("~ <c5 b4>").s(bell).velocity(0.4).gain(0.4),
+  s(strings).note("<f3 g3 e3 a3 f3 g3 c4 c4>").velocity(0.4)
+).slow(8);
+
+// CHORUS (16 bars) - "Light on the other side"
+// Full, warm, hopeful.
+const seq_chorus = stack(
+  // Using ^7 for Major 7
+  chord("<F^7 G C Am F G C C7>").voicing().s(strings).velocity(0.6).sustain(4),
+  note("<a4 g4 e4 c5 a4 b4 c5 d5>").s(violin).velocity(0.5), // Melody
+  note("<f1 g1 c1 a1 f1 g1 c1 c1>").s(cello).velocity(0.6),
+  note("<f3 g3 c4 a3 f3 g3 c4 c4>").s(horn).velocity(0.35)
+).slow(8);
+
+// BRIDGE (16 bars) - Reconciliation / Grandmother
+// Softest part. Choir enters.
+const seq_bridge = stack(
+  note("<c3 ~ a2 ~ f2 ~ g2 ~>").s(piano).velocity(0.3).lowpass(600),
+  note("<e5 d5 c5 b4 a4 g4 f4 e4>").s(choir).velocity(0.3).sustain(4)
+).slow(8);
+
+// FINAL CHORUS (32 bars) - Departure
+// Grand, everything together.
+const seq_final_chorus = stack(
+  chord("<F^7 G C Am F G C C7>").voicing().s(strings).velocity(0.7),
+  note("<c5 d5 e5 g5 a5 b5 c6 c6>").s(violin).velocity(0.6).gain(0.8), // Soaring melody
+  note("<f1 g1 c1 a1 f1 g1 c1 e1>").s(cello).velocity(0.7),
+  note("<c4 d4 e4 g4>").s(horn).velocity(0.4),
+  note("c2(3,8)").s(piano).velocity(0.5) // Driving rhythm
+).slow(8);
+
+// OUTRO (16 bars) - Fading Light
+// Back to simplicity.
+const seq_outro = stack(
+  note("<c3 g2 a2 f2 c3 ~ ~ ~>").s(piano).velocity(0.4).degradeBy(0.3),
+  note("<c5 b4 a4 g4>").s(bell).velocity(0.2).degradeBy(0.5),
+  note("<c1 ~ ~ ~>").s(cello).velocity(0.5).sustain(8)
+).slow(8);
+
+// --- Assembly ---
+// Total Structure:
+// 1. Intro (8 bars)
+// 2. Verse A (16 bars) -> seq_verseA repeated twice
+// 3. Verse B (16 bars) -> seq_verseB repeated twice
+// 4. Chorus (16 bars) -> seq_chorus repeated twice
+// 5. Verse A' (16 bars) -> seq_verseA (quiet) repeated twice
+// 6. Verse B' (16 bars) -> seq_verseB repeated twice
+// 7. Pre-Chorus (8 bars) -> seq_prechorus once
+// 8. Chorus (16 bars) -> seq_chorus repeated twice
+// 9. Bridge (16 bars) -> seq_bridge repeated twice
+// 10. Final Chorus (32 bars) -> seq_final_chorus repeated 4 times
+// 11. Outro (16 bars) -> seq_outro repeated twice
+
+// Total bars: 8 + 16 + 16 + 16 + 16 + 16 + 8 + 16 + 16 + 32 + 16 = 176 bars.
+// Duration: 176 * 3.2s = 563.2s ~= 9:23 minutes.
+
+cat([
+  seq_intro,
+  seq_verseA, seq_verseA,
+  seq_verseB, seq_verseB,
+  seq_chorus, seq_chorus,
+  seq_verseA.transpose(0), seq_verseA.transpose(0), // Just repeating for length/quiet
+  seq_verseB, seq_verseB,
+  seq_prechorus,
+  seq_chorus, seq_chorus,
+  seq_bridge, seq_bridge,
+  seq_final_chorus, seq_final_chorus, seq_final_chorus, seq_final_chorus,
+  seq_outro, seq_outro
+])
